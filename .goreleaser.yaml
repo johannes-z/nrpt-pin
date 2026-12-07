@@ -1,0 +1,25 @@
+version: 2
+
+project_name: ts-dns-proxy
+
+builds:
+  - main: ./cmd/ts-dns-proxy
+    binary: ts-dns-proxy
+    env:
+      - CGO_ENABLED=0
+    goos: [windows]
+    goarch: [amd64, arm64]
+    flags: [-trimpath]
+    ldflags:
+      - -s -w -X main.version={{ .Tag }}
+
+archives:
+  - formats: [zip]
+    files:
+      - README.md
+      - LICENSE
+      - CHANGELOG.md
+      - ts-dns-proxy.example.json
+
+checksum:
+  name_template: checksums.txt
