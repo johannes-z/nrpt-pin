@@ -1,0 +1,8 @@
+{
+  "routes": [
+    {
+      "suffix": "example.com",
+      "servers": ["100.100.100.100"]
+    }
+  ]
+}
