@@ -13,10 +13,10 @@ import (
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
 
-	"github.com/johannes-z/ts-dns-proxy/internal/config"
-	"github.com/johannes-z/ts-dns-proxy/internal/diag"
-	"github.com/johannes-z/ts-dns-proxy/internal/nrpt"
-	"github.com/johannes-z/ts-dns-proxy/internal/tailscale"
+	"github.com/johannes-z/nrpt-pin/internal/config"
+	"github.com/johannes-z/nrpt-pin/internal/diag"
+	"github.com/johannes-z/nrpt-pin/internal/nrpt"
+	"github.com/johannes-z/nrpt-pin/internal/tailscale"
 )
 
 // errCheckFailed signals a failed check whose details were already printed.
@@ -130,7 +130,7 @@ func check(ctx context.Context, configPath string) error {
 	case err != nil:
 		add("FAIL", "local group policy", err.Error())
 	case disabled:
-		add("FAIL", "local group policy", "DisableLGPOProcessing is set by domain policy; Windows ignores Local Group Policy, so ts-dns-proxy cannot work")
+		add("FAIL", "local group policy", "DisableLGPOProcessing is set by domain policy; Windows ignores Local Group Policy, so nrpt-pin cannot work")
 	default:
 		add("OK", "local group policy", "processed")
 	}

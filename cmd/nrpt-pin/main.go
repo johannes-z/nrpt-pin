@@ -1,6 +1,6 @@
 //go:build windows
 
-// Command ts-dns-proxy sends DNS queries for configured private suffixes to dedicated resolvers, such as
+// Command nrpt-pin sends DNS queries for configured private suffixes to dedicated resolvers, such as
 // Tailscale's 100.100.100.100, through a Name Resolution Policy rule in Local Group Policy.
 package main
 
@@ -19,11 +19,11 @@ import (
 // version is set by release builds through -ldflags "-X main.version=<tag>".
 var version = "dev"
 
-const usage = `Usage: ts-dns-proxy <command> [flags] [host ...]
+const usage = `Usage: nrpt-pin <command> [flags] [host ...]
 
 Commands:
   install    Add or update the configured rules in Local Group Policy (administrator)
-  uninstall  Remove every rule added by ts-dns-proxy (administrator)
+  uninstall  Remove every rule added by nrpt-pin (administrator)
   status     Show applied and effective rules, Tailscale state and upstream reachability
   check      Validate the configuration and prerequisites
   diagnose   Write a redacted diagnostic report; given hosts are also tested end to end
@@ -43,7 +43,7 @@ func main() {
 
 func run(args []string) int {
 	var opts options
-	fs := flag.NewFlagSet("ts-dns-proxy", flag.ContinueOnError)
+	fs := flag.NewFlagSet("nrpt-pin", flag.ContinueOnError)
 	fs.StringVar(&opts.config, "config", defaultConfigPath(), "path to the JSON configuration")
 	fs.BoolVar(&opts.verbose, "v", false, "enable debug logging")
 	fs.Usage = func() {
@@ -121,7 +121,7 @@ func buildVersion() string {
 func defaultConfigPath() string {
 	exe, err := os.Executable()
 	if err != nil {
-		return "ts-dns-proxy.json"
+		return "nrpt-pin.json"
 	}
-	return filepath.Join(filepath.Dir(exe), "ts-dns-proxy.json")
+	return filepath.Join(filepath.Dir(exe), "nrpt-pin.json")
 }

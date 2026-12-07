@@ -1,4 +1,4 @@
-module github.com/johannes-z/ts-dns-proxy
+module github.com/johannes-z/nrpt-pin
 
 go 1.26
 

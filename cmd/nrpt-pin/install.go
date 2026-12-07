@@ -15,8 +15,8 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/johannes-z/ts-dns-proxy/internal/config"
-	"github.com/johannes-z/ts-dns-proxy/internal/nrpt"
+	"github.com/johannes-z/nrpt-pin/internal/config"
+	"github.com/johannes-z/nrpt-pin/internal/nrpt"
 )
 
 // applyTimeout bounds the wait for Group Policy to apply the change.
@@ -50,7 +50,7 @@ func uninstall(ctx context.Context) error {
 	if err := apply(ctx, nil); err != nil {
 		return err
 	}
-	fmt.Println("uninstalled: no ts-dns-proxy rules remain in Local Group Policy")
+	fmt.Println("uninstalled: no nrpt-pin rules remain in Local Group Policy")
 	return nil
 }
 
@@ -86,7 +86,7 @@ func backupLocalPolicy() error {
 	if err != nil {
 		return fmt.Errorf("locate ProgramData: %w", err)
 	}
-	dir := filepath.Join(programData, "ts-dns-proxy", "backup", time.Now().Format("20060102-150405"))
+	dir := filepath.Join(programData, "nrpt-pin", "backup", time.Now().Format("20060102-150405"))
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return fmt.Errorf("create backup directory: %w", err)
 	}

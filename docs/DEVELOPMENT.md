@@ -6,18 +6,18 @@ Tailscale implements split DNS on Windows with NRPT rules in the local store, `H
 
 When the Group Policy key `HKLM\SOFTWARE\Policies\Microsoft\Windows NT\DNSClient\DnsPolicyConfig` exists, Windows reads NRPT rules only from that key and ignores the local store. The key counts as existing even when it is empty, and some domain GPOs create exactly such an empty key. Tailscale 1.104 copies its rules into the Group Policy key only when that key already holds rules from someone else, so on these machines its rules are never used.
 
-To fix this, ts-dns-proxy adds one rule per route to the **Local** Group Policy Object, as registry-based policy:
+To fix this, nrpt-pin adds one rule per route to the **Local** Group Policy Object, as registry-based policy:
 - It writes through `IGroupPolicyObject` (`OpenLocalMachineGPO`, `GetRegistryKey`, `Save`), then calls `RefreshPolicyEx`.
 - The Registry client-side extension applies the rule into the Group Policy key, where the DNS client honors it.
 - The rule values are `Version`=2, `Name`, `GenericDNSServers`, `ConfigOptions`=8, `IPSECCARestriction`="" and `Comment`.
 
 Ownership and idempotency:
-- Each rule is identified by its `Comment` marker (`managed by ts-dns-proxy`).
-- Each rule's subkey name is a name-based GUID derived from the suffix. This keeps `install` idempotent and lets `uninstall` remove only ts-dns-proxy's rules.
+- Each rule is identified by its `Comment` marker (`managed by nrpt-pin`).
+- Each rule's subkey name is a name-based GUID derived from the suffix. This keeps `install` idempotent and lets `uninstall` remove only nrpt-pin's rules.
 
-Once a rule from ts-dns-proxy exists in the Group Policy key, Tailscale also copies its own rules there.
+Once a rule from nrpt-pin exists in the Group Policy key, Tailscale also copies its own rules there.
 
-The `gpedit.msc` Name Resolution Policy page for Local Computer Policy writes to the local store, not to Local GPO registry policy. It is therefore not equivalent to ts-dns-proxy.
+The `gpedit.msc` Name Resolution Policy page for Local Computer Policy writes to the local store, not to Local GPO registry policy. It is therefore not equivalent to nrpt-pin.
 
 ## Build and test
 
@@ -25,7 +25,7 @@ The `gpedit.msc` Name Resolution Policy page for Local Computer Policy writes to
 gofmt -l .
 go vet ./...
 go test ./...
-go build -o ts-dns-proxy.exe ./cmd/ts-dns-proxy
+go build -o nrpt-pin.exe ./cmd/nrpt-pin
 ```
 
 The only dependency is `golang.org/x/sys`. The command and the Windows-specific code build only for `GOOS=windows`. The packages `internal/config` and `internal/diag` (except the report) are portable.
@@ -34,15 +34,15 @@ The only dependency is `golang.org/x/sys`. The command and the Windows-specific 
 
 `TestApplyIntegration` makes real changes to Local Group Policy:
 
-1. It adds a rule for `ts-dns-proxy-test.invalid` and checks that Windows applies it.
+1. It adds a rule for `nrpt-pin-test.invalid` and checks that Windows applies it.
 2. It removes the rule again.
 3. It verifies that no other Local Group Policy entries changed.
-4. Finally it restores any ts-dns-proxy rules that existed before the test.
+4. Finally it restores any nrpt-pin rules that existed before the test.
 
 Run it only on a machine where changing Local Group Policy is acceptable, from an elevated prompt:
 
 ```powershell
-$env:TSDNSPROXY_INTEGRATION = '1'; go test ./internal/nrpt -run Integration -v
+$env:NRPTPIN_INTEGRATION = '1'; go test ./internal/nrpt -run Integration -v
 ```
 
 ## Releases
@@ -65,7 +65,7 @@ The script:
 
 Pushing the tag starts `.github/workflows/release.yml`, which:
 - generates the release notes with git-cliff;
-- builds `windows/amd64` and `windows/arm64` zips with GoReleaser (`.goreleaser.yaml`), stamping the tag into `ts-dns-proxy version`;
+- builds `windows/amd64` and `windows/arm64` zips with GoReleaser (`.goreleaser.yaml`), stamping the tag into `nrpt-pin version`;
 - publishes the GitHub release with `checksums.txt`;
 - adds build provenance attestations for the zips and the binaries in them.
 
@@ -75,7 +75,7 @@ Pushing the tag starts `.github/workflows/release.yml`, which:
 
 | Path | Contents |
 |---|---|
-| `cmd/ts-dns-proxy` | CLI: install, uninstall, status, check, diagnose |
+| `cmd/nrpt-pin` | CLI: install, uninstall, status, check, diagnose |
 | `internal/config` | Loading and validating the JSON configuration |
 | `internal/nrpt` | Rule model; Local GPO access through `IGroupPolicyObject`; reading the applied, local and effective NRPT |
 | `internal/tailscale` | Locating the Tailscale CLI and reading its status |

@@ -11,16 +11,16 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/johannes-z/ts-dns-proxy/internal/diag"
-	"github.com/johannes-z/ts-dns-proxy/internal/nrpt"
+	"github.com/johannes-z/nrpt-pin/internal/diag"
+	"github.com/johannes-z/nrpt-pin/internal/nrpt"
 )
 
 func noBackup() error { return nil }
 
 // TestApplyIntegration changes Local Group Policy for real, so it only runs on explicit request.
 func TestApplyIntegration(t *testing.T) {
-	if os.Getenv("TSDNSPROXY_INTEGRATION") != "1" {
-		t.Skip("set TSDNSPROXY_INTEGRATION=1 to modify Local Group Policy")
+	if os.Getenv("NRPTPIN_INTEGRATION") != "1" {
+		t.Skip("set NRPTPIN_INTEGRATION=1 to modify Local Group Policy")
 	}
 	if !windows.GetCurrentProcessToken().IsElevated() {
 		t.Skip("requires an elevated prompt")
@@ -45,7 +45,7 @@ func TestApplyIntegration(t *testing.T) {
 			t.Errorf("restore original rules: %v", err)
 		}
 	})
-	test := nrpt.ForRoute("ts-dns-proxy-test.invalid", []string{"127.0.0.1"})
+	test := nrpt.ForRoute("nrpt-pin-test.invalid", []string{"127.0.0.1"})
 	otherPolicyBefore := localPolicyExcept(t, test.ID)
 
 	desired := append(slices.Clone(original), test)

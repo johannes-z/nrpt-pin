@@ -19,7 +19,7 @@ jobs:
           go-version-file: go.mod
       - run: go vet ./...
       - run: go test ./...
-      - run: go build ./cmd/ts-dns-proxy
+      - run: go build ./cmd/nrpt-pin
 
   format:
     # Linux checkout keeps LF line endings, which gofmt expects.

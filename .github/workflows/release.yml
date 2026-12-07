@@ -38,4 +38,4 @@ jobs:
         with:
           subject-path: |
             dist/*.zip
-            dist/**/ts-dns-proxy.exe
+            dist/**/nrpt-pin.exe

@@ -1,4 +1,4 @@
 *.exe
-/ts-dns-proxy.json
-ts-dns-proxy-diagnose-*.txt
+/nrpt-pin.json
+nrpt-pin-diagnose-*.txt
 /dist/

@@ -1,4 +1,4 @@
-// Package nrpt manages the Name Resolution Policy Table rules owned by ts-dns-proxy.
+// Package nrpt manages the Name Resolution Policy Table rules owned by nrpt-pin.
 package nrpt
 
 import (
@@ -8,8 +8,8 @@ import (
 )
 
 const (
-	// Marker is stored in the rule's Comment value; ts-dns-proxy only ever modifies rules carrying it.
-	Marker = "managed by ts-dns-proxy"
+	// Marker is stored in the rule's Comment value; nrpt-pin only ever modifies rules carrying it.
+	Marker = "managed by nrpt-pin"
 
 	// PolicyPath is the Group Policy NRPT store. When it exists, Windows ignores LocalPath entirely.
 	PolicyPath = `SOFTWARE\Policies\Microsoft\Windows NT\DNSClient\DnsPolicyConfig`
@@ -47,7 +47,7 @@ func (r Rule) Equal(o Rule) bool {
 
 // ruleID derives a stable name-based GUID so reinstalling rewrites the same key instead of adding one.
 func ruleID(suffix string) string {
-	h := sha1.Sum([]byte("ts-dns-proxy:" + suffix))
+	h := sha1.Sum([]byte("nrpt-pin:" + suffix))
 	h[6] = h[6]&0x0f | 0x50
 	h[8] = h[8]&0x3f | 0x80
 	return fmt.Sprintf("{%x-%x-%x-%x-%x}", h[0:4], h[4:6], h[6:8], h[8:10], h[10:16])

@@ -20,9 +20,9 @@ import (
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
 
-	"github.com/johannes-z/ts-dns-proxy/internal/config"
-	"github.com/johannes-z/ts-dns-proxy/internal/nrpt"
-	"github.com/johannes-z/ts-dns-proxy/internal/tailscale"
+	"github.com/johannes-z/nrpt-pin/internal/config"
+	"github.com/johannes-z/nrpt-pin/internal/nrpt"
+	"github.com/johannes-z/nrpt-pin/internal/tailscale"
 )
 
 const probeTimeout = 3 * time.Second
@@ -39,7 +39,7 @@ type Input struct {
 func Write(ctx context.Context, dir string, in Input) (string, error) {
 	var b strings.Builder
 	now := time.Now()
-	fmt.Fprintf(&b, "ts-dns-proxy diagnostics, %s\n", now.Format(time.RFC3339))
+	fmt.Fprintf(&b, "nrpt-pin diagnostics, %s\n", now.Format(time.RFC3339))
 
 	section(&b, "Configuration", func() (string, error) { return describeConfig(in), nil })
 	section(&b, "Windows", windowsVersion)
@@ -79,7 +79,7 @@ func Write(ctx context.Context, dir string, in Input) (string, error) {
 	}
 	text := NewRedactor(profile, os.Getenv("USERNAME"), computer).Redact(b.String())
 
-	path, err := filepath.Abs(filepath.Join(dir, "ts-dns-proxy-diagnose-"+now.Format("20060102-150405")+".txt"))
+	path, err := filepath.Abs(filepath.Join(dir, "nrpt-pin-diagnose-"+now.Format("20060102-150405")+".txt"))
 	if err != nil {
 		return "", err
 	}
@@ -259,7 +259,7 @@ func listRules(rules []nrpt.Rule, err error) (string, error) {
 	for _, r := range rules {
 		owner := ""
 		if r.Managed() {
-			owner = " (ts-dns-proxy)"
+			owner = " (nrpt-pin)"
 		}
 		fmt.Fprintf(&b, "%s%s: %s -> %s\n", r.ID, owner, strings.Join(r.Namespaces, ", "), strings.Join(r.Servers, ", "))
 	}

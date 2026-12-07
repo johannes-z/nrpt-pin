@@ -1,10 +1,10 @@
 version: 2
 
-project_name: ts-dns-proxy
+project_name: nrpt-pin
 
 builds:
-  - main: ./cmd/ts-dns-proxy
-    binary: ts-dns-proxy
+  - main: ./cmd/nrpt-pin
+    binary: nrpt-pin
     env:
       - CGO_ENABLED=0
     goos: [windows]
@@ -19,7 +19,7 @@ archives:
       - README.md
       - LICENSE
       - CHANGELOG.md
-      - ts-dns-proxy.example.json
+      - nrpt-pin.example.json
 
 checksum:
   name_template: checksums.txt

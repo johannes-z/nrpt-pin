@@ -38,7 +38,7 @@ func TestLookupViaNXDOMAINIsAnswered(t *testing.T) {
 	addr := serveDNS(t, 3)
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	_, err := LookupVia(ctx, addr, "missing.ts-dns-proxy-test.invalid")
+	_, err := LookupVia(ctx, addr, "missing.nrpt-pin-test.invalid")
 	if err == nil {
 		t.Fatal("expected NXDOMAIN error")
 	}
@@ -51,7 +51,7 @@ func TestLookupViaServfailIsNotAnswered(t *testing.T) {
 	addr := serveDNS(t, 2)
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	_, err := LookupVia(ctx, addr, "broken.ts-dns-proxy-test.invalid")
+	_, err := LookupVia(ctx, addr, "broken.nrpt-pin-test.invalid")
 	if err == nil || Answered(err) {
 		t.Fatalf("SERVFAIL must not count as answered, got %v", err)
 	}
@@ -67,7 +67,7 @@ func TestLookupViaUnreachable(t *testing.T) {
 
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
-	_, err = LookupVia(ctx, addr, "host.ts-dns-proxy-test.invalid")
+	_, err = LookupVia(ctx, addr, "host.nrpt-pin-test.invalid")
 	if err == nil || Answered(err) {
 		t.Fatalf("closed port must not count as answered, got %v", err)
 	}

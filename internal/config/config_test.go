@@ -72,7 +72,7 @@ func TestParseRejects(t *testing.T) {
 }
 
 func TestLoad(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "ts-dns-proxy.json")
+	path := filepath.Join(t.TempDir(), "nrpt-pin.json")
 	if err := os.WriteFile(path, []byte(`{"routes":[{"suffix":"example.com","servers":["100.100.100.100"]}]}`), 0o600); err != nil {
 		t.Fatal(err)
 	}

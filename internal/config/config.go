@@ -1,4 +1,4 @@
-// Package config loads and validates the ts-dns-proxy routing configuration.
+// Package config loads and validates the nrpt-pin routing configuration.
 package config
 
 import (
