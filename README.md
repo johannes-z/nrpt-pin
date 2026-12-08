@@ -125,10 +125,6 @@ Then delete the `C:\Program Files\nrpt-pin` folder.
 
 Before each change, nrpt-pin saves a copy of the previous settings in `C:\ProgramData\nrpt-pin\backup`. You can delete that folder once you no longer need it.
 
-## Upgrading from ts-dns-proxy
-
-nrpt-pin was called ts-dns-proxy up to version 0.1.0 and does not recognize the rules that version installed. Before installing nrpt-pin, run `.\ts-dns-proxy.exe uninstall` as administrator, then rename `ts-dns-proxy.json` to `nrpt-pin.json`.
-
 ## Limitations
 
 - **Company policy can block it.** Some organizations turn off local policy settings entirely; `check` reports this. In that case nrpt-pin cannot help.
