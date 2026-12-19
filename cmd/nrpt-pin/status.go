@@ -189,7 +189,8 @@ func checkUpstreams(ctx context.Context, cfg config.Config, add func(level, name
 	}
 }
 
-// checkConflicts warns about rules from other policies for the same namespace that use different servers.
+// checkConflicts warns about rules from other policies that use different servers for a route's
+// namespace or a more specific one inside it, which Windows prefers over the route.
 func checkConflicts(cfg config.Config, add func(level, name, detail string)) {
 	applied, err := nrpt.AppliedRules()
 	if err != nil {
@@ -198,12 +199,20 @@ func checkConflicts(cfg config.Config, add func(level, name, detail string)) {
 	}
 	for _, route := range cfg.Routes {
 		for _, r := range applied {
-			if r.Managed() || !slices.ContainsFunc(r.Namespaces, func(ns string) bool { return strings.EqualFold(ns, "."+route.Suffix) }) {
+			if r.Managed() || containsAll(r.Servers, route.Servers) {
 				continue
 			}
-			if !containsAll(r.Servers, route.Servers) {
-				add("WARN", "nrpt conflict", fmt.Sprintf("rule %s also claims .%s with servers %s; Windows may use either rule",
-					r.ID, route.Suffix, strings.Join(r.Servers, ", ")))
+			i := slices.IndexFunc(r.Namespaces, func(ns string) bool { return nrpt.InSuffix(ns, route.Suffix) })
+			if i < 0 {
+				continue
+			}
+			servers := strings.Join(r.Servers, ", ")
+			if ns := r.Namespaces[i]; strings.EqualFold(strings.TrimPrefix(ns, "."), route.Suffix) {
+				add("WARN", "nrpt conflict", fmt.Sprintf("rule %s also claims %s with servers %s; Windows may use either rule",
+					r.ID, ns, servers))
+			} else {
+				add("WARN", "nrpt conflict", fmt.Sprintf("rule %s sends %s to servers %s; it is more specific than %s, so Windows uses it for those names",
+					r.ID, ns, servers, route.Suffix))
 			}
 		}
 	}

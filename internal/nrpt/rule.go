@@ -5,6 +5,7 @@ import (
 	"crypto/sha1"
 	"fmt"
 	"slices"
+	"strings"
 )
 
 const (
@@ -36,6 +37,13 @@ func ForRoute(suffix string, servers []string) Rule {
 		Servers:    slices.Clone(servers),
 		Comment:    Marker,
 	}
+}
+
+// InSuffix reports whether an NRPT namespace (".name" for subdomains, "name" for the name itself)
+// lies at or below suffix, so it would take those names away from a route for suffix.
+func InSuffix(namespace, suffix string) bool {
+	n := strings.ToLower(strings.TrimPrefix(namespace, "."))
+	return n == suffix || strings.HasSuffix(n, "."+suffix)
 }
 
 func (r Rule) Managed() bool { return r.Comment == Marker }

@@ -61,3 +61,24 @@ func TestSameManaged(t *testing.T) {
 		}
 	}
 }
+
+func TestInSuffix(t *testing.T) {
+	cases := []struct {
+		namespace string
+		want      bool
+	}{
+		{".example.com", true},
+		{"example.com", true},
+		{".Corp.Example.com", true},
+		{"host.example.com", true},
+		{".notexample.com", false},
+		{".com", false},
+		{".", false},
+		{"", false},
+	}
+	for _, c := range cases {
+		if got := InSuffix(c.namespace, "example.com"); got != c.want {
+			t.Errorf("InSuffix(%q) = %v, want %v", c.namespace, got, c.want)
+		}
+	}
+}

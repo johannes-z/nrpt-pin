@@ -5,7 +5,7 @@
 
 Use Tailscale split DNS on company-managed Windows PCs.
 
-On domain-joined Windows machines, corporate Group Policy can make Windows ignore the DNS rules Tailscale sets up. Private names such as `app.example.com` then fail with "DNS name does not exist", although Tailscale itself can resolve them. nrpt-pin fixes this with one command, without changing your company's policies.
+On domain-joined Windows machines, corporate Group Policy can make Windows ignore the DNS rules Tailscale sets up. Private names such as `app.example.com` then fail with "DNS name does not exist", although Tailscale itself can resolve them. nrpt-pin fixes this with one command, without changing your company's policies: it adds the DNS rules to the PC's Local Group Policy, which Windows merges with company policy, instead of to the local rule list that company policy overrides.
 
 ## Features
 
